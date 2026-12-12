@@ -1,6 +1,6 @@
 # lightsail-proxy-sg
 
-AWS Lightsail 新加坡个人代理，一次部署即得：**IPv6 VLESS/REALITY 主节点 + IPv4 Hysteria2 备用节点**，Mac / Android 共用一条 HTTPS 订阅，附带月流量统计与 macOS DNS 防护。
+AWS Lightsail 新加坡个人代理，一次部署即得：**IPv6 VLESS/REALITY 主节点 + IPv4 Hysteria2 备用节点**，Mac / Windows / Android / iOS 共用一条 HTTPS 订阅，附带月流量统计与 macOS DNS 防护。
 
 > 本项目是对 [aws-lightsail-clash-ai](https://github.com/bloodkilory/aws-lightsail-clash-ai)（AI 可执行手册）的二次迭代，针对实测踩坑做了修复与补充，详见下文「关键修复」。
 
@@ -112,8 +112,9 @@ macOS DNS 防护: PF 拦物理网卡 53/853，DNS 全走 TUN
 
 ### 5. 客户端
 
-- **macOS**：Clash Verge Rev，导入订阅 URL，开 **TUN 模式**。
+- **macOS / Windows**：Clash Verge Rev（同一客户端，各有对应安装包），导入订阅 URL，开 **TUN 模式**。Windows 与 Mac 共用同一份 `clash.yaml`（含 `route-exclude-address` 防 IPv6 回环），配置方法完全一致；macOS 的 PF DNS 防护为 Mac 专属，Windows 由 Clash Verge Rev 自带 fake-ip + DNS 接管，无需额外安装。
 - **Android**：FlClash，导入订阅，选「节点选择 → AWS 新加坡」自动组，开 VPN。
+- **iOS**：大陆 App Store 无此类 app，需**非国区 Apple ID**。推荐 **Hiddify**（开源 GPLv3、免费无广告、基于 sing-box，支持 VLESS/REALITY + Hysteria2，且能直接导入本项目的 Clash 订阅）；备选 **hideip.net**（同样开源、sing-box 核心）。导入订阅 URL 后开系统 VPN 即可。
 - 客户端若报 `load geosite data error`：设置 → 资源 → 更新 GeoSite / GeoIP。
 
 ## 关键修复（相对原项目的改动）
