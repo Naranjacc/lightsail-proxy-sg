@@ -1,0 +1,17 @@
+# 私密文件 —— 绝不提交
+params.json
+identity.json
+bundle/
+subscription-url.txt
+traffic-credentials.json
+
+# 生成器锁与备份
+.render.lock
+*.bak
+
+# 系统文件
+.DS_Store
+
+# Python 缓存
+__pycache__/
+*.pyc

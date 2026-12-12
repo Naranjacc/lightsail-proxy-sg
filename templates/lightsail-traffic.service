@@ -1,0 +1,10 @@
+[Unit]
+Description=Update Lightsail monthly traffic in Clash subscription
+After=network-online.target clash-subscription.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/clash-subscription/meter.py
+TimeoutStartSec=180
+UMask=0077

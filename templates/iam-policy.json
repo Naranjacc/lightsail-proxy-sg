@@ -1,0 +1,19 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadLightsailMetricsFromProxyOnly",
+      "Effect": "Allow",
+      "Action": "lightsail:GetInstanceMetricData",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "@@REGION@@"
+        },
+        "IpAddress": {
+          "aws:SourceIp": "@@SERVER_IPV4@@/32"
+        }
+      }
+    }
+  ]
+}

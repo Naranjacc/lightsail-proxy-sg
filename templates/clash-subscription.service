@@ -1,0 +1,25 @@
+[Unit]
+Description=Private Clash HTTPS subscription
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=clash-sub
+Group=clash-sub
+Environment=HOME=/var/lib/clash-subscription
+ExecStart=/usr/local/bin/caddy-subscription run --config /etc/clash-subscription/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=5
+StateDirectory=clash-subscription
+StateDirectoryMode=0700
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

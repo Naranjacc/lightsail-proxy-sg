@@ -1,0 +1,8 @@
+{
+  "REGION": "ap-southeast-1",
+  "INSTANCE_NAME": "proxy-sg",
+  "SERVER_IPV4": "203.0.113.10",
+  "SERVER_IPV6": "2001:db8::10",
+  "SNI": "www.amazon.com",
+  "QUOTA_BYTES": 2199023255552
+}

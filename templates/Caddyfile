@@ -1,0 +1,44 @@
+{
+    admin off
+    persist_config off
+    auto_https disable_redirects
+    default_sni @@SERVER_IPV4@@
+    servers {
+        protocols h1 h2
+    }
+}
+
+http://:80 {
+    bind 0.0.0.0
+    respond 404
+}
+
+https://@@SERVER_IPV4@@:8443 {
+    bind 0.0.0.0
+    tls {
+        issuer acme {
+            dir https://acme-v02.api.letsencrypt.org/directory
+            profile shortlived
+            disable_tlsalpn_challenge
+        }
+    }
+    @subscription {
+        path /@@SUB_TOKEN@@/clash.yaml
+        method GET HEAD
+    }
+    handle @subscription {
+        root * /srv/clash-subscription
+        rewrite * /clash.yaml
+        header {
+            Content-Type application/yaml
+            Cache-Control "no-store"
+            profile-update-interval 1
+            Content-Disposition "attachment; filename=AWS-SG-Clash.yaml"
+            import /etc/clash-subscription/traffic-header.caddy
+        }
+        file_server
+    }
+    handle {
+        respond 404
+    }
+}

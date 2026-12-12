@@ -1,0 +1,115 @@
+---
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: warning
+ipv6: true
+profile:
+  store-selected: true
+dns:
+  enable: true
+  ipv6: true
+  default-nameserver: &aws-doh
+  - https://1.1.1.1/dns-query#AWS 新加坡
+  - https://8.8.8.8/dns-query#AWS 新加坡&ecs=0.0.0.0/0&ecs-override=true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  use-hosts: true
+  nameserver: *aws-doh
+  fake-ip-range6: 2001:2::0/64
+  use-system-hosts: false
+  proxy-server-nameserver: *aws-doh
+  direct-nameserver: *aws-doh
+  direct-nameserver-follow-policy: true
+  nameserver-policy:
+    '+.anthropic.com': *aws-doh
+    '+.claude.ai': *aws-doh
+    '+.claude.com': *aws-doh
+    '+.claude.app': *aws-doh
+    '+.claudeusercontent.com': *aws-doh
+    '+.claudemcpcontent.com': *aws-doh
+    'http-intake.logs.us5.datadoghq.com': *aws-doh
+    'browser-intake-us5-datadoghq.com': *aws-doh
+    'services.googleapis.cn': *aws-doh
+    'geosite:geolocation-!cn': *aws-doh
+    'geosite:cn':
+    - https://223.5.5.5/dns-query#DIRECT
+proxies:
+- name: AWS 新加坡 IPv4
+  type: hysteria2
+  server: "@@SERVER_IPV4@@"
+  port: 443
+  password: "@@HY2_PASSWORD@@"
+  obfs: salamander
+  obfs-password: "@@HY2_OBFS_PASSWORD@@"
+  skip-cert-verify: false
+- name: AWS 新加坡 IPv6
+  type: vless
+  server: "@@SERVER_IPV6@@"
+  port: 443
+  uuid: "@@UUID@@"
+  flow: xtls-rprx-vision
+  tls: true
+  servername: "@@SNI@@"
+  client-fingerprint: chrome
+  network: tcp
+  udp: true
+  packet-encoding: xudp
+  reality-opts:
+    public-key: "@@PUBLIC_KEY@@"
+    short-id: "@@SHORT_ID@@"
+    support-x25519mlkem768: true
+proxy-groups:
+- name: AWS 新加坡
+  type: fallback
+  proxies:
+  - AWS 新加坡 IPv6
+  - AWS 新加坡 IPv4
+  url: https://www.gstatic.com/generate_204
+  interval: 60
+  lazy: false
+- name: 节点选择
+  type: select
+  proxies:
+  - AWS 新加坡
+  - DIRECT
+rules:
+- AND,((DST-PORT,8443),(NETWORK,TCP),(IP-CIDR,@@SERVER_IPV4@@/32,no-resolve)),AWS 新加坡
+- IP-CIDR,@@SERVER_IPV4@@/32,DIRECT,no-resolve
+- IP-CIDR6,@@SERVER_IPV6@@/128,DIRECT,no-resolve
+- DOMAIN-SUFFIX,anthropic.com,AWS 新加坡
+- DOMAIN-SUFFIX,claude.ai,AWS 新加坡
+- DOMAIN-SUFFIX,claude.com,AWS 新加坡
+- DOMAIN-SUFFIX,claude.app,AWS 新加坡
+- DOMAIN-SUFFIX,claudeusercontent.com,AWS 新加坡
+- DOMAIN-SUFFIX,claudemcpcontent.com,AWS 新加坡
+- DOMAIN,http-intake.logs.us5.datadoghq.com,REJECT
+- DOMAIN,browser-intake-us5-datadoghq.com,REJECT
+- GEOSITE,category-doh,AWS 新加坡
+- GEOSITE,category-httpdns-cn,AWS 新加坡
+- DST-PORT,53,REJECT
+- DST-PORT,853,AWS 新加坡
+- IP-CIDR,1.1.1.1/32,AWS 新加坡,no-resolve
+- IP-CIDR,1.0.0.1/32,AWS 新加坡,no-resolve
+- IP-CIDR,8.8.8.8/32,AWS 新加坡,no-resolve
+- IP-CIDR,8.8.4.4/32,AWS 新加坡,no-resolve
+- IP-CIDR,223.5.5.5/32,AWS 新加坡,no-resolve
+- IP-CIDR,223.6.6.6/32,AWS 新加坡,no-resolve
+- IP-CIDR,119.29.29.29/32,AWS 新加坡,no-resolve
+- GEOSITE,private,DIRECT
+- GEOIP,private,DIRECT,no-resolve
+- DOMAIN,services.googleapis.cn,节点选择
+- DOMAIN,p50-buy.itunes.apple.com,DIRECT
+- GEOSITE,geolocation-!cn,节点选择
+- GEOSITE,cn,DIRECT
+- GEOIP,CN,DIRECT
+- MATCH,节点选择
+geo-auto-update: true
+geo-update-interval: 24
+tun:
+  dns-hijack:
+  - any:53
+  - tcp://any:53
+  route-exclude-address:
+  - "@@SERVER_IPV6@@/128"
+  - "@@SERVER_IPV4@@/32"

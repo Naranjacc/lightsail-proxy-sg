@@ -1,0 +1,36 @@
+{
+  "listen": "0.0.0.0:443",
+  "tls": {
+    "cert": "/var/lib/clash-subscription/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/@@SERVER_IPV4@@/@@SERVER_IPV4@@.crt",
+    "key": "/var/lib/clash-subscription/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/@@SERVER_IPV4@@/@@SERVER_IPV4@@.key"
+  },
+  "auth": {
+    "type": "password",
+    "password": "@@HY2_PASSWORD@@"
+  },
+  "obfs": {
+    "type": "salamander",
+    "salamander": {
+      "password": "@@HY2_OBFS_PASSWORD@@"
+    }
+  },
+  "acl": {
+    "inline": [
+      "reject(0.0.0.0/8)",
+      "reject(10.0.0.0/8)",
+      "reject(100.64.0.0/10)",
+      "reject(127.0.0.0/8)",
+      "reject(169.254.0.0/16)",
+      "reject(172.16.0.0/12)",
+      "reject(192.168.0.0/16)",
+      "reject(224.0.0.0/4)",
+      "reject(240.0.0.0/4)",
+      "reject(::/128)",
+      "reject(::1/128)",
+      "reject(fc00::/7)",
+      "reject(fe80::/10)",
+      "reject(ff00::/8)",
+      "direct(all)"
+    ]
+  }
+}
