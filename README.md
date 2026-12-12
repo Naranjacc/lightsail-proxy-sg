@@ -105,7 +105,7 @@ macOS DNS 防护: PF 拦物理网卡 53/853，DNS 全走 TUN
 
 ### 4. 服务端部署
 
-1. 下载官方二进制并校验哈希：Xray、Caddy（装为 `caddy-subscription`）、Hysteria。
+1. 下载官方二进制并校验哈希：Xray、Caddy（装为 `caddy-subscription`）、Hysteria。精确版本/URL/哈希见 [`BINARIES.md`](BINARIES.md)。
 2. 验证目标 TLS：`xray tls ping www.amazon.com`（确认 TLS 1.3 + ML-KEM）。
 3. 写入 `params.json`，跑 `python3 render.py` 生成 `bundle/`。
 4. 按 `templates/` 内对应 systemd 单元，依次安装并启动：
