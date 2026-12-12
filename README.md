@@ -33,6 +33,10 @@ macOS DNS 防护: PF 拦物理网卡 53/853，DNS 全走 TUN
 │   ├── meter.py / lightsail-traffic.service / lightsail-traffic.timer
 │   ├── iam-policy.json
 │   └── macos-dns-guard.sh / local.clash-dns-guard.plist / macos-dns-rollback.sh
+├── scripts/             # 一键客户端配置脚本（见下）
+│   ├── setup-client.sh   # 导入订阅 + 开 TUN + 装 DNS 防护
+│   ├── install-dns-guard.sh  # DNS 防护安装（被 setup-client.sh 调用）
+│   └── qr.sh             # 生成手机扫码用的订阅二维码
 ├── render.py            # 生成器：读 templates/ + params.json，产出 bundle/
 ├── params.example.json  # 参数示例（填入你自己的 IP）
 └── README.md
@@ -147,6 +151,25 @@ Lightsail 的 IPv4 / IPv6 防火墙是**两套独立规则**，IPv6 侧必须单
 ### 4. 浏览器 SSH 依赖 SSH 规则
 
 Lightsail 浏览器 SSH 依赖防火墙里存在一条 SSH 规则。不要整条删除，来源选「anywhere IPv4」或「custom + Allow Lightsail browser SSH」。
+
+## 一键客户端配置（scripts/）
+
+把电脑/手机的客户端配置也变成一条命令：
+
+| 脚本 | 作用 |
+|---|---|
+| `scripts/setup-client.sh [订阅URL]` | 一键配好 macOS：导入订阅 → 开 TUN → 装 DNS 防护（需 sudo）；加 `--skip-dns-guard` 跳过防护 |
+| `scripts/qr.sh [订阅URL]` | 本地生成订阅二维码 PNG，手机扫码导入（URL 不外传）|
+| `scripts/install-dns-guard.sh` | 单独安装 macOS DNS 防护（带 120s 自动回退），由 setup-client.sh 调用 |
+
+```bash
+scripts/setup-client.sh 'https://<ip>:8443/<token>/clash.yaml'
+scripts/qr.sh 'https://<ip>:8443/<token>/clash.yaml'
+```
+
+- 前置：macOS 已装 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases)。
+- 二维码生成依赖 `qrencode`（`brew install qrencode`）或系统 `swiftc`（Xcode 命令行工具）。
+- 手机端（iOS Hiddify / Android FlClash）仍需手动装 App，但扫码即完成导入。
 
 ## 维护
 
